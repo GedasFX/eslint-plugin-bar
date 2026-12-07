@@ -10,10 +10,6 @@
   "bin": {
     "bar-typescript-only": "./src/typescript-only.ts"
   },
-  "files": [
-    "src",
-    "!src/**/*.test.ts"
-  ],
   "scripts": {
     "check": "tsc --noEmit",
     "lint": "bun src/typescript-only.ts && eslint && prettier --check .",
@@ -47,6 +43,6 @@
     "eslint": "^10",
     "stylelint": "^18",
     "svelte": "^5",
-    "typescript": ">=5"
+    "typescript": "^6"
   }
 }
