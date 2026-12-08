@@ -2,7 +2,10 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, readdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import js from "@eslint/js";
 import { ESLint } from "eslint";
+import svelteRecommended from "eslint-plugin-svelte";
+import tseslint from "typescript-eslint";
 import stylelint from "stylelint";
 import { describe, expect, it } from "vitest";
 import plugin from "./src/index.ts";
@@ -125,6 +128,44 @@ describe("typescript-only", () => {
 
   it("passes a TypeScript-only tree", () => {
     expect(run(["b.ts"])).not.toThrow();
+  });
+});
+
+describe("with the recommended sets", () => {
+  const PLANTED = ["export const read = (value: any) => value;", "export const seen = $state(new Set<string>());"].join(
+    "\n",
+  );
+
+  const lintPlanted = async (overrideConfig: unknown[]) => {
+    const eslint = new ESLint({ cwd: ROOT, overrideConfigFile: true, overrideConfig: overrideConfig as never });
+    const [result] = await eslint.lintText(PLANTED, { filePath: join(ROOT, "planted.svelte.ts") });
+
+    expect(result.messages.filter((message) => message.fatal)).toEqual([]);
+
+    return result.messages.map((message) => message.ruleId);
+  };
+
+  it("reports each violation once, under bar's id", async () => {
+    const rules = await lintPlanted([
+      js.configs.recommended,
+      ...tseslint.configs.recommended,
+      ...svelteRecommended.configs.recommended,
+      ...plugin.configs!.svelte!,
+    ]);
+
+    expect(rules.toSorted()).toEqual(["bar/state-in-place", "bar/types-pass"]);
+  });
+
+  it("loads and reports with bar's configs alone", async () => {
+    const rules = await lintPlanted(plugin.configs!.svelte!);
+
+    expect(rules.toSorted()).toEqual(["bar/state-in-place", "bar/types-pass"]);
+  });
+
+  it("loads the core config alone", async () => {
+    const rules = await lintPlanted(plugin.configs!.core!);
+
+    expect(rules).toEqual(["bar/types-pass"]);
   });
 });
 

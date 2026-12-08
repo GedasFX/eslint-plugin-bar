@@ -20,6 +20,20 @@ const handler = (selector: string) => ({
 const TS_FILES = ["**/*.ts"];
 const SVELTE_FILES = ["**/*.svelte", "**/*.svelte.ts"];
 
+// The upstream rule behind each bar id: off, so a violation reports once, under bar's id.
+const UPSTREAM_CORE = [
+  "no-nested-ternary",
+  "curly",
+  "@stylistic/padding-line-between-statements",
+  "sonarjs/cognitive-complexity",
+  "@typescript-eslint/no-explicit-any",
+  "@typescript-eslint/consistent-type-imports",
+];
+
+const UPSTREAM_SVELTE = ["svelte/block-lang", "svelte/prefer-svelte-reactivity", "svelte/no-inline-styles"];
+
+const off = (ids: string[]): Linter.RulesRecord => Object.fromEntries(ids.map((id) => [id, "off"]));
+
 const coreRules: Linter.RulesRecord = {
   "bar/no-nested-ternary": "error",
   "bar/braces-always": ["error", "all"],
@@ -58,7 +72,7 @@ export const core: Linter.Config[] = [
     files: TS_FILES,
     plugins: { bar: plugin },
     languageOptions: { parser: tseslint.parser },
-    rules: coreRules,
+    rules: { ...off(UPSTREAM_CORE), ...coreRules },
   },
 ];
 
@@ -70,6 +84,6 @@ export const svelteConfig: Linter.Config[] = [
     files: SVELTE_FILES,
     plugins: { bar: plugin },
     languageOptions: { parserOptions: { parser: tseslint.parser } },
-    rules: { ...coreRules, ...svelteRules },
+    rules: { ...off([...UPSTREAM_CORE, ...UPSTREAM_SVELTE]), ...coreRules, ...svelteRules },
   },
 ];
