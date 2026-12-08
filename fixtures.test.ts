@@ -109,25 +109,37 @@ describe("a script's top level (open)", async () => {
 });
 
 describe("typescript-only", () => {
-  const run = (files: string[]) => {
+  const write = (dir: string, files: Record<string, string>) => {
+    for (const [file, content] of Object.entries(files)) {
+      writeFileSync(join(dir, file), content);
+    }
+  };
+
+  const run = (tracked: Record<string, string>, untracked: Record<string, string> = {}) => {
     const dir = mkdtempSync(join(tmpdir(), "bar-ts-only-"));
     execFileSync("git", ["init", "-q"], { cwd: dir });
 
-    for (const file of files) {
-      writeFileSync(join(dir, file), "");
-    }
-
+    write(dir, tracked);
     execFileSync("git", ["add", "."], { cwd: dir });
+    write(dir, untracked);
 
     return () => execFileSync("bun", [join(ROOT, "src/typescript-only.ts")], { cwd: dir, stdio: "pipe" });
   };
 
   it("fails a tracked .js file", () => {
-    expect(run(["a.js", "b.ts"])).toThrow(/bar\/typescript-only[\s\S]*a\.js/);
+    expect(run({ "a.js": "", "b.ts": "" })).toThrow(/bar\/typescript-only[\s\S]*a\.js/);
   });
 
   it("passes a TypeScript-only tree", () => {
-    expect(run(["b.ts"])).not.toThrow();
+    expect(run({ "b.ts": "" })).not.toThrow();
+  });
+
+  it("fails an untracked .js file", () => {
+    expect(run({ "b.ts": "" }, { "c.js": "" })).toThrow(/bar\/typescript-only[\s\S]*c\.js/);
+  });
+
+  it("passes an ignored .js file", () => {
+    expect(run({ "b.ts": "", ".gitignore": "d.js\n" }, { "d.js": "" })).not.toThrow();
   });
 });
 
