@@ -6,6 +6,7 @@ import { rules as sonarjs } from "eslint-plugin-sonarjs";
 import svelte from "eslint-plugin-svelte";
 import { blockComment } from "./rules/block-comment.ts";
 import { helperArrow } from "./rules/helper-arrow.ts";
+import { stateInPlace } from "./rules/state-in-place.ts";
 import { resultFromNames } from "./rules/result-from-names.ts";
 import { uiTextShort } from "./rules/ui-text-short.ts";
 
@@ -34,7 +35,7 @@ const rules: Record<string, Rule.RuleModule> = {
   "types-pass": asRule(tsRules["no-explicit-any"]),
   "server-types": asRule(tsRules["consistent-type-imports"]),
   "typescript-only": asRule(svelte.rules["block-lang"]),
-  "state-in-place": asRule(svelte.rules["prefer-svelte-reactivity"]),
+  "state-in-place": stateInPlace,
   "no-inline-style": asRule(svelte.rules["no-inline-styles"]),
   "handlers-in-body": builtinRules.get("no-restricted-syntax")!,
   "helper-arrow": asRule(helperArrow),
