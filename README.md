@@ -13,7 +13,7 @@ loads it; node refuses TypeScript inside `node_modules`.
 Pin a tag:
 
 ```sh
-bun add -d github:GedasFX/eslint-plugin-bar#v0.1.0 eslint stylelint svelte typescript@^6
+bun add -d github:GedasFX/eslint-plugin-bar#v0.1.1 eslint stylelint svelte typescript@^6
 ```
 
 TypeScript stays on 6: typescript-eslint doesn't support 7. `bunfig.toml` runs the tools on
@@ -54,30 +54,34 @@ export default {
 "lint": "bar-typescript-only && eslint && stylelint \"src/**/*.{css,svelte}\" && prettier --check ."
 ```
 
-| Config                            | Files                                  | Holds                                                      |
-| --------------------------------- | -------------------------------------- | ---------------------------------------------------------- |
-| `bar.configs.core`                | `**/*.ts`                              | the language rules, with the TypeScript parser             |
-| `bar.configs.svelte`              | core, `**/*.svelte`, `**/*.svelte.ts`  | core, eslint-plugin-svelte's base setup, the markup rules  |
-| `eslint-plugin-bar/stylelint`     | `.css`, `.svelte` through postcss-html | `style-scale`, `style-scoped`                              |
-| `bar-typescript-only` (a command) | `git ls-files`                         | `typescript-only`: no `.js`, `.mjs`, `.cjs` or `.jsx` file |
+| Config                            | Files                                               | Holds                                                      |
+| --------------------------------- | --------------------------------------------------- | ---------------------------------------------------------- |
+| `bar.configs.core`                | `**/*.ts`                                           | the language rules, with the TypeScript parser             |
+| `bar.configs.svelte`              | core, `**/*.svelte`, `**/*.svelte.ts`               | core, eslint-plugin-svelte's base setup, the markup rules  |
+| `eslint-plugin-bar/stylelint`     | `.css`, `.svelte` through postcss-html              | `style-scale`, `style-scoped`                              |
+| `bar-typescript-only` (a command) | tracked and untracked files, `.gitignore` respected | `typescript-only`: no `.js`, `.mjs`, `.cjs` or `.jsx` file |
 
 The configs hold only the guide's checks. The recommended sets of ESLint and typescript-eslint,
 `eslint.layout.ts` (the layout checks) and the project's own rules are the project's to add.
+Put bar's configs after the recommended sets: they turn off the upstream rule behind each bar
+id (`@typescript-eslint/no-explicit-any`, `svelte/prefer-svelte-reactivity`, and so on), so a
+violation reports once, under bar's id.
 
 ## Rules
 
-| Id                                                   | Rule                                                                                                                      |
-| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `no-nested-ternary`, `braces-always`                 | ESLint's `no-nested-ternary`, `curly: "all"`                                                                              |
-| `blank-before-return`, `blank-around-multiline`      | stylistic's `padding-line-between-statements`                                                                             |
-| `complexity`, `complexity-warn`                      | sonarjs's `cognitive-complexity`, at 25 and 15                                                                            |
-| `types-pass`, `server-types`                         | typescript-eslint's `no-explicit-any`, `consistent-type-imports`                                                          |
-| `typescript-only`                                    | `svelte/block-lang`, with `script: "ts"`                                                                                  |
-| `state-in-place`, `no-inline-style`                  | `svelte/prefer-svelte-reactivity`, `svelte/no-inline-styles`                                                              |
-| `handlers-in-body`                                   | `no-restricted-syntax`: a block-bodied function in an event attribute                                                     |
-| `helper-arrow`, `block-comment`, `result-from-names` | this package                                                                                                              |
-| `ui-text-short`                                      | this package: markup text and `aria-label`, `title`, `placeholder`, `alt`                                                 |
-| `style-scale`, `style-scoped`                        | Stylelint: `scale-unlimited/declaration-strict-value`, `at-rule-disallowed-list`, `selector-pseudo-class-disallowed-list` |
+| Id                                                   | Rule                                                                                                                                                                  |
+| ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `no-nested-ternary`, `braces-always`                 | ESLint's `no-nested-ternary`, `curly: "all"`                                                                                                                          |
+| `blank-before-return`, `blank-around-multiline`      | stylistic's `padding-line-between-statements`                                                                                                                         |
+| `complexity`, `complexity-warn`                      | sonarjs's `cognitive-complexity`, at 25 and 15                                                                                                                        |
+| `types-pass`, `server-types`                         | typescript-eslint's `no-explicit-any`, `consistent-type-imports`                                                                                                      |
+| `typescript-only`                                    | `svelte/block-lang`, with `script: "ts"`                                                                                                                              |
+| `state-in-place`                                     | `svelte/prefer-svelte-reactivity`, plus a `Map`, `Set`, `Date`, `URL` or `URLSearchParams` in `$state`, changed or not                                                |
+| `no-inline-style`                                    | `svelte/no-inline-styles`                                                                                                                                             |
+| `handlers-in-body`                                   | `no-restricted-syntax`: a block-bodied function in an event attribute                                                                                                 |
+| `helper-arrow`, `block-comment`, `result-from-names` | this package                                                                                                                                                          |
+| `ui-text-short`                                      | this package: markup text and `aria-label`, `title`, `placeholder`, `alt`                                                                                             |
+| `style-scale`, `style-scoped`                        | Stylelint: `scale-unlimited/declaration-strict-value` (`margin` and `padding`, logical sides too), `at-rule-disallowed-list`, `selector-pseudo-class-disallowed-list` |
 
 A disable comment names the id (`// eslint-disable-next-line bar/no-inline-style -- why`);
 for Stylelint, the rule it wraps (`stylelint-disable-next-line scale-unlimited/declaration-strict-value -- why`).
