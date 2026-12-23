@@ -65,7 +65,8 @@ The configs hold only the guide's checks. The recommended sets of ESLint and typ
 `eslint.layout.ts` (the layout checks) and the project's own rules are the project's to add.
 Put bar's configs after the recommended sets: they turn off the upstream rule behind each bar
 id (`@typescript-eslint/no-explicit-any`, `svelte/prefer-svelte-reactivity`, and so on), so a
-violation reports once, under bar's id.
+violation reports once, under bar's id. They also turn off `no-undef`, as TypeScript reports an
+unknown name.
 
 ## Rules
 

@@ -32,6 +32,9 @@ const UPSTREAM_CORE = [
 
 const UPSTREAM_SVELTE = ["svelte/block-lang", "svelte/prefer-svelte-reactivity", "svelte/no-inline-styles"];
 
+// TypeScript reports an unknown name; typescript-eslint turns this off for .ts files only.
+const COVERED_BY_TYPES = ["no-undef"];
+
 const off = (ids: string[]): Linter.RulesRecord => Object.fromEntries(ids.map((id) => [id, "off"]));
 
 const coreRules: Linter.RulesRecord = {
@@ -72,7 +75,7 @@ export const core: Linter.Config[] = [
     files: TS_FILES,
     plugins: { bar: plugin },
     languageOptions: { parser: tseslint.parser },
-    rules: { ...off(UPSTREAM_CORE), ...coreRules },
+    rules: { ...off([...UPSTREAM_CORE, ...COVERED_BY_TYPES]), ...coreRules },
   },
 ];
 
@@ -84,6 +87,6 @@ export const svelteConfig: Linter.Config[] = [
     files: SVELTE_FILES,
     plugins: { bar: plugin },
     languageOptions: { parserOptions: { parser: tseslint.parser } },
-    rules: { ...off([...UPSTREAM_CORE, ...UPSTREAM_SVELTE]), ...coreRules, ...svelteRules },
+    rules: { ...off([...UPSTREAM_CORE, ...UPSTREAM_SVELTE, ...COVERED_BY_TYPES]), ...coreRules, ...svelteRules },
   },
 ];

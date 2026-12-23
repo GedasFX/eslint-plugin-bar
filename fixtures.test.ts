@@ -168,6 +168,20 @@ describe("with the recommended sets", () => {
     expect(rules.toSorted()).toEqual(["bar/state-in-place", "bar/types-pass"]);
   });
 
+  it("leaves unknown names in a component to TypeScript", async () => {
+    const eslint = new ESLint({
+      cwd: ROOT,
+      overrideConfigFile: true,
+      overrideConfig: [js.configs.recommended, ...plugin.configs!.svelte!] as never,
+    });
+
+    const [result] = await eslint.lintText('<script lang="ts">\n  document.title = "Gallery";\n</script>\n', {
+      filePath: join(ROOT, "Planted.svelte"),
+    });
+
+    expect(result.messages).toEqual([]);
+  });
+
   it("loads and reports with bar's configs alone", async () => {
     const rules = await lintPlanted(plugin.configs!.svelte!);
 
