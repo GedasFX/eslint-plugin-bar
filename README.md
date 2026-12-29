@@ -13,7 +13,7 @@ loads it; node refuses TypeScript inside `node_modules`.
 Pin a tag:
 
 ```sh
-bun add -d github:GedasFX/eslint-plugin-bar#v0.1.2 eslint stylelint svelte typescript@^6
+bun add -d github:GedasFX/eslint-plugin-bar#v0.2.0 eslint stylelint svelte typescript@^6
 ```
 
 TypeScript stays on 6: typescript-eslint doesn't support 7. `bunfig.toml` runs the tools on
