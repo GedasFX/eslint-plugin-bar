@@ -8,17 +8,19 @@ import { blockComment } from "./rules/block-comment.ts";
 import { helperArrow } from "./rules/helper-arrow.ts";
 import { stateInPlace } from "./rules/state-in-place.ts";
 import { resultFromNames } from "./rules/result-from-names.ts";
+import { uiElements } from "./rules/ui-elements.ts";
 import { uiTextShort } from "./rules/ui-text-short.ts";
 
 const GUIDE = "https://github.com/GedasFX/quest/blob/main/skills/style-guide";
 
-const SVELTE_IDS = new Set([
-  "typescript-only",
-  "state-in-place",
-  "handlers-in-body",
-  "no-inline-style",
-  "server-types",
-]);
+const GUIDE_FILES: Record<string, string> = {
+  "typescript-only": "svelte.md",
+  "state-in-place": "svelte.md",
+  "handlers-in-body": "svelte.md",
+  "no-inline-style": "svelte.md",
+  "server-types": "svelte.md",
+  "ui-elements": "components.md",
+};
 
 const asRule = (rule: unknown) => rule as Rule.RuleModule;
 
@@ -41,6 +43,7 @@ const rules: Record<string, Rule.RuleModule> = {
   "helper-arrow": asRule(helperArrow),
   "block-comment": asRule(blockComment),
   "result-from-names": asRule(resultFromNames),
+  "ui-elements": asRule(uiElements),
   "ui-text-short": asRule(uiTextShort),
 };
 
@@ -48,7 +51,7 @@ const withGuide = (id: string, rule: Rule.RuleModule): Rule.RuleModule => ({
   ...rule,
   meta: {
     ...rule.meta,
-    docs: { ...rule.meta?.docs, url: `${GUIDE}/${SVELTE_IDS.has(id) ? "svelte.md" : "SKILL.md"}` },
+    docs: { ...rule.meta?.docs, url: `${GUIDE}/${GUIDE_FILES[id] ?? "SKILL.md"}` },
   },
 });
 

@@ -81,11 +81,16 @@ unknown name.
 | `no-inline-style`                                    | `svelte/no-inline-styles`                                                                                                                                             |
 | `handlers-in-body`                                   | `no-restricted-syntax`: a block-bodied function in an event attribute                                                                                                 |
 | `helper-arrow`, `block-comment`, `result-from-names` | this package                                                                                                                                                          |
+| `ui-elements`                                        | this package, outside `src/lib/ui/`: a raw `<button>`, `<input>` (not `type="hidden"`), `<select>`, `<textarea>` or `<dialog>`                                        |
 | `ui-text-short`                                      | this package: markup text and `aria-label`, `title`, `placeholder`, `alt`                                                                                             |
 | `style-scale`, `style-scoped`                        | Stylelint: `scale-unlimited/declaration-strict-value` (`margin` and `padding`, logical sides too), `at-rule-disallowed-list`, `selector-pseudo-class-disallowed-list` |
 
 A disable comment names the id (`// eslint-disable-next-line bar/no-inline-style -- why`);
 for Stylelint, the rule it wraps (`stylelint-disable-next-line scale-unlimited/declaration-strict-value -- why`).
+
+An app that already breaks a new rule records today's violations and fails only new ones:
+`eslint --suppress-rule bar/ui-elements` writes `eslint-suppressions.json`, which is committed;
+`eslint --prune-suppressions` drops the ones since fixed.
 
 ## Develop
 

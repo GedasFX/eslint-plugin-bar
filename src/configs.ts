@@ -19,6 +19,7 @@ const handler = (selector: string) => ({
 
 const TS_FILES = ["**/*.ts"];
 const SVELTE_FILES = ["**/*.svelte", "**/*.svelte.ts"];
+const UI_FILES = ["**/src/lib/ui/**"];
 
 // The upstream rule behind each bar id: off, so a violation reports once, under bar's id.
 const UPSTREAM_CORE = [
@@ -88,5 +89,12 @@ export const svelteConfig: Linter.Config[] = [
     plugins: { bar: plugin },
     languageOptions: { parserOptions: { parser: tseslint.parser } },
     rules: { ...off([...UPSTREAM_CORE, ...UPSTREAM_SVELTE, ...COVERED_BY_TYPES]), ...coreRules, ...svelteRules },
+  },
+  {
+    name: "bar/svelte-outside-ui",
+    files: ["**/*.svelte"],
+    ignores: UI_FILES,
+    plugins: { bar: plugin },
+    rules: { "bar/ui-elements": "error" },
   },
 ];

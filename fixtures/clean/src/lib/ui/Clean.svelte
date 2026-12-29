@@ -1,6 +1,6 @@
 <script lang="ts">
   import { SvelteSet } from "svelte/reactivity";
-  import type { Thing } from "./thing.ts";
+  import type { Thing } from "../../../thing.ts";
 
   type Props = {
     thing: Thing;
